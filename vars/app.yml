@@ -1,0 +1,3 @@
+app_group: app
+app_user: svc_app
+app_dir: /etc/demoapp

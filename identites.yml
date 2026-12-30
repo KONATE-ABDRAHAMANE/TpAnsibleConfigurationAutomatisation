@@ -1,0 +1,26 @@
+---
+- name: Identity Management
+  hosts: managed
+  become: true
+
+  tasks:
+
+    - name: Créer les groupes du TP
+      ansible.builtin.group:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - tp_ops
+        - tp_test
+
+    - name: Créer les comptes utilisateurs humains
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        groups: "{{ item.groups }}"
+        append: false
+        shell: /bin/bash
+        create_home: true
+        password_lock: true
+        state: present
+      loop: "{{ utilisateurs }}"
+

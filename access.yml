@@ -1,0 +1,44 @@
+---
+- name: Missions 2 et 3 - Access Control et delegation sudo
+  hosts: managed
+  become: true
+
+  tasks:
+
+    - name: Créer les répertoires sécurisés
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        owner: root
+        group: "{{ item.group }}"
+        state: directory
+        mode: "{{ item.mode }}"
+      loop:
+        - path: /srv/tp-ops
+          group: tp_ops
+          mode: "2770"
+
+        - path: /srv/tp-test
+          group: tp_test
+          mode: "0750"
+
+    - name: Créer d'un fichier confidentiel fictif
+      ansible.builtin.copy:
+        dest: /srv/tp-test/test.txt
+        content: "Test du fichier de rapport\n"
+        owner: root
+        group: tp_test
+        mode: "0640"
+
+    - name: Déléguer une commande sudo aux opérateurs
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/tp_ops
+        content: |
+          %tp_ops ALL=(root) NOPASSWD: /usr/bin/id -u
+        owner: root
+        group: root
+        mode: "0440"
+        validate: '/usr/sbin/visudo -cf %s'
+
+    - name: Vérifier la configuration sudoers
+      ansible.builtin.command: /usr/sbin/visudo -c
+      changed_when: false

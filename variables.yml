@@ -1,0 +1,18 @@
+nom_du_projet: "Deployement de services"
+groupe_cible: "managed"
+utilisateur: "abde"
+web_root: "/var/www/ansible-configuration"
+
+source: "public"
+paquets:
+  - apache2
+  - curl
+  - ssh
+  - nginx
+  - cron
+  - rsyslog
+
+service: "nginx"
+port: 1200
+environnement: "production"
+

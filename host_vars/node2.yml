@@ -1,0 +1,10 @@
+---
+utilisateurs:
+  - name: konate
+    groups:
+      - tp_test
+
+  - name: keita
+    groups:
+      - tp_ops
+
