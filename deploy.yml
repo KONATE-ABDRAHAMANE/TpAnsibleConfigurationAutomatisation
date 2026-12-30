@@ -1,0 +1,36 @@
+---
+- name: Configurer l’application
+  hosts: managed
+  become: true
+  vars_files:
+  - vars/app.yml
+  - vault/vault.yml
+  tasks:
+    - name: Créer le groupe applicatif
+      ansible.builtin.group:
+        name: "{{ app_group }}"
+        state: present
+    - name: Créer le compte de service
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        group: "{{ app_group }}"
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+        password_lock: true
+    - name: Protéger le répertoire
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: root
+        group: "{{ app_group }}"
+        mode: "0750"
+    - name: Déployer le jeton du serveur
+      ansible.builtin.copy:
+        content: "{{ vault_tokens[inventory_hostname] }}"
+        dest: "{{ app_dir }}/token"
+        owner: "{{ app_user }}"
+        group: "{{ app_group }}"
+        mode: "0400"
+        no_log: true
+        diff: false

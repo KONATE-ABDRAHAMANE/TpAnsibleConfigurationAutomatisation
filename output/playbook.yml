@@ -2,6 +2,14 @@
 - name: "Deployement de services"
   hosts: "managed"
   become: true
+- name: Configurer l’application
+  hosts: managed
+  become: true
+  vars_files:
+    - host_vars/node1.yml
+    - host_vars/node2.yml
+    - host_vars/node3.yml
+    - vault/vault.yml
 
   tasks:
 
