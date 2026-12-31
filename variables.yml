@@ -13,7 +13,7 @@ paquets:
   - curl
 
 service: "nginx"
-port: 1200
+port_web: 1200
 environnement: "production"
 
 nom_serveur: "serveur-konate"
