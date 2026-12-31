@@ -1,0 +1,14 @@
+server {
+    listen {{ port }};
+    server_name {{ nom_serveur }}_{{ inventory_hostname }};
+
+    root {{ web_root }};
+    index index.html;
+
+    access_log /var/log/nginx/{{ inventory_hostname }}_access.log;
+    error_log /var/log/nginx/{{ inventory_hostname }}_error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

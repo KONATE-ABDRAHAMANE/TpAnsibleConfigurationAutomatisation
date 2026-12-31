@@ -2,86 +2,46 @@
 - name: "{{ nom_du_projet }}"
   hosts: "{{ groupe_cible }}"
   become: true
-- name: Configurer l’application
-  hosts: managed
-  become: true
-  vars_files:
-    - host_vars/node1.yml
-    - host_vars/node2.yml
-    - host_vars/node3.yml
-    - vault/vault.yml
 
   tasks:
 
-    # ==========================================
-    # INSTALLATION DES PAQUETS
-    # ==========================================
-
     - name: Installer les paquets nécessaires
       ansible.builtin.apt:
-        name:
-{% for paquet in paquets %}
-          - "{{ paquet }}"
-{% endfor %}
+        name: "{{ paquets }}"
         state: present
         update_cache: true
         cache_valid_time: 3600
 
-    - name: Démarrer et activer Nginx
+    - name: Démarrer et activer les services
       ansible.builtin.service:
-        name: "{{ service }}"
+        name: "{{ item }}"
         state: started
         enabled: true
+      loop:
+        - nginx
+        - cron
+        - rsyslog
 
+    - name: Créer le répertoire web
+      ansible.builtin.file:
+        path: "{{ web_root }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
 
-    - name: Déployer tous les fichiers
+    - name: Déployer la page de démonstration
       ansible.builtin.copy:
-        src: "{% raw %}{{ playbook_dir }}{% endraw %}/../{{ source | default('public') }}/"
+        src: "{{ playbook_dir }}/../public/"
         dest: "{{ web_root }}/"
-        owner: root
-        group: root
+        owner: www-data
+        group: www-data
         mode: "0644"
         directory_mode: "0755"
-    - name: Configurer le port Nginx
-      ansible.builtin.lineinfile:
-        path: /etc/nginx/ports.conf
-        regexp: '^\s*Listen\s+{{ port }}\s*$'
-        line: "Listen {{ port }}"
-        state: present
-      notify: Recharger Nginx
 
-    - name: Désactiver la page Apache
-      ansible.builtin.command: a2dissite 000-default.conf
-      args:
-        removes: /etc/apache2/sites-enabled/000-default.conf
-      notify: Recharger Apache
-
-    - name: Vérifier la configuration Nginx
-      ansible.builtin.command: nginxctl configtest
-      changed_when: false
-
-    - name: Appliquer les changements Nginx
-      ansible.builtin.meta: flush_handlers
-
-    - name: Vérifier la disponibilité des pages
-      ansible.builtin.uri:
-        url: "http://127.0.0.1:{{ port }}/{% raw %}{{ item }}{% endraw %}"
-        status_code: 200
-      loop:
-
-    - name: Afficher les informations du déploiement
+    - name: Afficher les informations système
       ansible.builtin.debug:
         msg:
-          - "Déploiement réussi"
+          - "Serveur : {{ inventory_hostname }}"
           - "Environnement : {{ environnement }}"
-          - "Serveur : {% raw %}{{ inventory_hostname }}{% endraw %}"
-          - "Port : {{ port }}"
-          - "DocumentRoot : {{ web_root }}"
-          - "URL : http://{% raw %}{{ ansible_host | default(inventory_hostname) }}{% endraw %}:{{ port }}"
-
-  handlers:
-
-    - name: Recharger Nginx
-      ansible.builtin.service:
-        name: "{{ service }}"
-        state: reloaded
+          - "Port prévu : {{ port }}"

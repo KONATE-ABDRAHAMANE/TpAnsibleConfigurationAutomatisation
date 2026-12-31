@@ -1,18 +1,20 @@
-nom_du_projet: "Deployement de services"
+nom_du_projet: "Automatisation infrastructure KONATE"
 groupe_cible: "managed"
 utilisateur: "abde"
+
 web_root: "/var/www/ansible-configuration"
 
 source: "public"
+
 paquets:
-  - apache2
-  - curl
-  - ssh
   - nginx
   - cron
   - rsyslog
+  - curl
 
 service: "nginx"
 port: 1200
 environnement: "production"
 
+nom_serveur: "serveur-konate"
+fichier_demo: "index.html"

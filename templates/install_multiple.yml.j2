@@ -1,0 +1,17 @@
+---
+- name: Installation de plusieurs paquets
+  hosts: {{ groupe_cible }}
+  become: true
+
+  tasks:
+    - name: Installer les paquets
+      ansible.builtin.apt:
+        name: "{{ paquets }}"
+        state: present
+
+    - name: Gérer le service
+      ansible.builtin.service:
+        name: "{{ service }}"
+        state: started
+        enabled: true
+      when: installer_service | bool

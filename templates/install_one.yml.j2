@@ -1,0 +1,11 @@
+---
+- name: Installation d'un paquet
+  hosts: {{ groupe_cible }}
+  become: true
+
+  tasks:
+    - name: Installer {{ paquet_unique }}
+      ansible.builtin.apt:
+        name: "{{ paquet_unique }}"
+        state: present
+        update_cache: true

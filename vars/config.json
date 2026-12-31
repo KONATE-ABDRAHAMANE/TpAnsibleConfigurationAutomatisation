@@ -1,0 +1,12 @@
+{
+  "nom_projet": "Automatisation KONATE",
+  "groupe_cible": "managed",
+  "paquet_unique": "curl",
+  "paquets": [
+    "nginx",
+    "cron",
+    "rsyslog"
+  ],
+  "service": "nginx",
+  "installer_service": true
+}

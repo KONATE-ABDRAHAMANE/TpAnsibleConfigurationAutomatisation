@@ -1,36 +1,52 @@
 ---
-- name: Configurer l’application
+- name: Déploiement du serveur web KONATE
   hosts: managed
   become: true
+
   vars_files:
-  - vars/app.yml
-  - vault/vault.yml
+    - variables.yml
+
   tasks:
-    - name: Créer le groupe applicatif
-      ansible.builtin.group:
-        name: "{{ app_group }}"
-        state: present
-    - name: Créer le compte de service
-      ansible.builtin.user:
-        name: "{{ app_user }}"
-        group: "{{ app_group }}"
-        system: true
-        shell: /usr/sbin/nologin
-        create_home: false
-        password_lock: true
-    - name: Protéger le répertoire
+
+    - name: Créer le répertoire web
       ansible.builtin.file:
-        path: "{{ app_dir }}"
+        path: "{{ web_root }}"
         state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+
+    - name: Déployer la configuration Nginx
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/ansible-configuration
         owner: root
-        group: "{{ app_group }}"
-        mode: "0750"
-    - name: Déployer le jeton du serveur
-      ansible.builtin.copy:
-        content: "{{ vault_tokens[inventory_hostname] }}"
-        dest: "{{ app_dir }}/token"
-        owner: "{{ app_user }}"
-        group: "{{ app_group }}"
-        mode: "0400"
-        no_log: true
-        diff: false
+        group: root
+        mode: "0644"
+      notify: Vérifier et recharger Nginx
+
+    - name: Activer le site Nginx
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/ansible-configuration
+        dest: /etc/nginx/sites-enabled/ansible-configuration
+        state: link
+      notify: Vérifier et recharger Nginx
+
+    - name: Désactiver le site par défaut
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Vérifier et recharger Nginx
+
+  handlers:
+
+    - name: Vérifier et recharger Nginx
+      block:
+        - name: Tester la configuration Nginx
+          ansible.builtin.command: nginx -t
+          changed_when: false
+
+        - name: Recharger Nginx
+          ansible.builtin.service:
+            name: nginx
+            state: reloaded
