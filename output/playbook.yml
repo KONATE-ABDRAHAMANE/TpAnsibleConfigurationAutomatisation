@@ -1,97 +1,47 @@
 ---
-- name: "Deployement de services"
+- name: "Automatisation infrastructure KONATE"
   hosts: "managed"
   become: true
-- name: Configurer l’application
-  hosts: managed
-  become: true
-  vars_files:
-    - host_vars/node1.yml
-    - host_vars/node2.yml
-    - host_vars/node3.yml
-    - vault/vault.yml
 
   tasks:
 
-    # ==========================================
-    # INSTALLATION DES PAQUETS
-    # ==========================================
-
     - name: Installer les paquets nécessaires
       ansible.builtin.apt:
-        name:
-
-          - "apache2"
-
-          - "curl"
-
-          - "ssh"
-
-          - "nginx"
-
-          - "cron"
-
-          - "rsyslog"
-
+        name: "['nginx', 'cron', 'rsyslog']"
         state: present
         update_cache: true
         cache_valid_time: 3600
 
-    - name: Démarrer et activer Nginx
+    - name: Démarrer et activer les services
       ansible.builtin.service:
-        name: "nginx"
+        name: "{{ item }}"
         state: started
         enabled: true
+      loop:
+        - nginx
+        - cron
+        - rsyslog
 
+    - name: Créer le répertoire web
+      ansible.builtin.file:
+        path: "/var/www/ansible-configuration"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
 
-    - name: Déployer tous les fichiers
+    - name: Déployer la page de démonstration
       ansible.builtin.copy:
         src: "{{ playbook_dir }}/../public/"
         dest: "/var/www/ansible-configuration/"
-        owner: root
-        group: root
+        owner: www-data
+        group: www-data
         mode: "0644"
         directory_mode: "0755"
-    - name: Configurer le port Nginx
-      ansible.builtin.lineinfile:
-        path: /etc/nginx/ports.conf
-        regexp: '^\s*Listen\s+1200\s*$'
-        line: "Listen 1200"
-        state: present
-      notify: Recharger Nginx
 
-    - name: Désactiver la page Apache
-      ansible.builtin.command: a2dissite 000-default.conf
-      args:
-        removes: /etc/apache2/sites-enabled/000-default.conf
-      notify: Recharger Apache
-
-    - name: Vérifier la configuration Nginx
-      ansible.builtin.command: nginxctl configtest
-      changed_when: false
-
-    - name: Appliquer les changements Nginx
-      ansible.builtin.meta: flush_handlers
-
-    - name: Vérifier la disponibilité des pages
-      ansible.builtin.uri:
-        url: "http://127.0.0.1:1200/{{ item }}"
-        status_code: 200
-      loop:
-
-    - name: Afficher les informations du déploiement
+    - name: Afficher les informations système
       ansible.builtin.debug:
         msg:
-          - "Déploiement réussi"
-          - "Environnement : production"
           - "Serveur : {{ inventory_hostname }}"
-          - "Port : 1200"
-          - "DocumentRoot : /var/www/ansible-configuration"
-          - "URL : http://{{ ansible_host | default(inventory_hostname) }}:1200"
-
-  handlers:
-
-    - name: Recharger Nginx
-      ansible.builtin.service:
-        name: "nginx"
-        state: reloaded
+          - "Environnement : production"
+          - "Port prévu : 1200"
