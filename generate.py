@@ -5,9 +5,16 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 base_dir = Path(__file__).resolve().parent
 
-with open(base_dir / "vars" / "config.json",
-          encoding="utf-8") as file:
-    variables = json.load(file)
+# Charger les variables générales YAML
+with open(base_dir / "variables.yml", encoding="utf-8") as file:
+    variables_yaml = yaml.safe_load(file)
+
+# Charger les paramètres de génération JSON
+with open(base_dir / "vars" / "config.json", encoding="utf-8") as file:
+    variables_json = json.load(file)
+
+# Fusionner les deux sources
+variables = {**variables_yaml, **variables_json}
 
 env = Environment(
     loader=FileSystemLoader(base_dir / "templates"),
@@ -35,4 +42,4 @@ for modele, fichier in modeles.items():
 
     print(f"Playbook généré : {destination}")
 
-print("Génération terminée.")
+print("Génération terminée avec succès.")
