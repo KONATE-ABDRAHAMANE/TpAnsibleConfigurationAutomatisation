@@ -1,0 +1,11 @@
+---
+- name: Installation d'un paquet
+  hosts: managed
+  become: true
+
+  tasks:
+    - name: Installer curl
+      ansible.builtin.apt:
+        name: "curl"
+        state: present
+        update_cache: true
