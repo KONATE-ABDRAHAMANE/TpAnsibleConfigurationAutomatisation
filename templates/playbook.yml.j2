@@ -14,7 +14,7 @@
 
     - name: Démarrer et activer les services
       ansible.builtin.service:
-        name: "{{ item }}"
+        name: "{{ '{{ item }}' }}"
         state: started
         enabled: true
       loop:
@@ -42,6 +42,6 @@
     - name: Afficher les informations système
       ansible.builtin.debug:
         msg:
-          - "Serveur : {{ inventory_hostname }}"
+          - "Serveur : {{ '{{ inventory_hostname }}' }}"
           - "Environnement : {{ environnement }}"
           - "Port prévu : {{ port }}"
