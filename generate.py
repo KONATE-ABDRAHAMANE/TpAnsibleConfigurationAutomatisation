@@ -20,7 +20,8 @@ output_dir.mkdir(exist_ok=True)
 
 modeles = {
     "install_one.yml.j2": "install_one.yml",
-    "install_multiple.yml.j2": "install_multiple.yml"
+    "install_multiple.yml.j2": "install_multiple.yml",
+    "playbook.yml.j2": "playbook.yml"
 }
 
 for modele, fichier in modeles.items():
